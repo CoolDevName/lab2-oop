@@ -14,20 +14,16 @@ public:
 
 class LightArcher : public Archer {
 public:
-    LightArcher(int x, int y, Health h, Armor a, Attack atk)
-        : Archer("LightArcher", x, y, h, a, atk) {
-    }
-    void move(int dx, int dy, int maxW, int maxH) override;
+    LightArcher(int x, int y, Health h, Armor a, Attack atk) : Archer("LightArcher", x, y, h, a, atk) {}
+    void move(int dx, int dy, int maxW, int maxH, Terrain* terrain) override;
     string type() const override { return "Archer/Light"; }
     unique_ptr<Unit> clone() const override;
 };
 
 class HeavyArcher : public Archer {
 public:
-    HeavyArcher(int x, int y, Health h, Armor a, Attack atk)
-        : Archer("HeavyArcher", x, y, h, a, atk) {
-    }
-    void move(int dx, int dy, int maxW, int maxH) override;
+    HeavyArcher(int x, int y, Health h, Armor a, Attack atk) : Archer("HeavyArcher", x, y, h, a, atk) {}
+    void move(int dx, int dy, int maxW, int maxH, Terrain* terrain) override;
     string type() const override { return "Archer/Heavy"; }
     unique_ptr<Unit> clone() const override;
 };

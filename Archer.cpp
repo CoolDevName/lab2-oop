@@ -1,7 +1,14 @@
 #include "Archer.h"
-#include <algorithm>
+#include "Terrain.h"
+#include <iostream>
 
-void LightArcher::move(int dx, int dy, int maxW, int maxH) {
+using namespace std;
+
+void LightArcher::move(int dx, int dy, int maxW, int maxH, Terrain* terrain) {
+    if (terrain && !terrain->isPassable()) {
+        cout << "Отказано! Ландшафт " << terrain->getName() << " непроходим.\n";
+        return;
+    }
     int nx = x() + dx;
     int ny = y() + dy;
     if (nx < 0) nx = 0;
@@ -11,11 +18,15 @@ void LightArcher::move(int dx, int dy, int maxW, int maxH) {
     setPosition(nx, ny);
 }
 
-std::unique_ptr<Unit> LightArcher::clone() const {
-    return std::make_unique<LightArcher>(*this);
+unique_ptr<Unit> LightArcher::clone() const {
+    return make_unique<LightArcher>(*this);
 }
 
-void HeavyArcher::move(int dx, int dy, int maxW, int maxH) {
+void HeavyArcher::move(int dx, int dy, int maxW, int maxH, Terrain* terrain) {
+    if (terrain && !terrain->isPassable()) {
+        cout << "Отказано! Ландшафт " << terrain->getName() << " непроходим.\n";
+        return;
+    }
     int nx = x() + dx;
     int ny = y() + dy;
     if (nx < 0) nx = 0;
@@ -25,6 +36,6 @@ void HeavyArcher::move(int dx, int dy, int maxW, int maxH) {
     setPosition(nx, ny);
 }
 
-std::unique_ptr<Unit> HeavyArcher::clone() const {
-    return std::make_unique<HeavyArcher>(*this);
+unique_ptr<Unit> HeavyArcher::clone() const {
+    return make_unique<HeavyArcher>(*this);
 }

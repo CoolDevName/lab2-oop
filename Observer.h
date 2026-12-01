@@ -1,12 +1,12 @@
 #pragma once
 #include <string>
-
 using namespace std;
 
 struct UnitEvent {
     string type;
     int unitId;
     int damage;
+    long long timestamp;
 };
 
 class IObserver {

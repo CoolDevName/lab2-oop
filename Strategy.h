@@ -1,9 +1,5 @@
 #pragma once
-
-using namespace std;
-
 class Unit;
-
 class IInteractionStrategy {
 public:
     virtual ~IInteractionStrategy() = default;

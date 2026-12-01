@@ -2,26 +2,20 @@
 #include "Strategy.h"
 #include "Unit.h"
 #include <iostream>
-
 using namespace std;
 
 class InfantryBoost : public IInteractionStrategy {
 public:
     void apply(Unit& unit) override {
-        cout << "Алтарь дает +10 к броне для " << unit.info() << "\n";
+        unit.buffArmor(10);
+        cout << "Алтарь дает +10 к броне для " << unit.name() << "\n";
     }
 };
 
 class ArcherBoost : public IInteractionStrategy {
 public:
     void apply(Unit& unit) override {
-        cout << "Алтарь дает +15 к атаке для " << unit.info() << "\n";
-    }
-};
-
-class CavalryBoost : public IInteractionStrategy {
-public:
-    void apply(Unit& unit) override {
-        cout << "Алтарь лечит конницу на 20 HP: " << unit.info() << "\n";
+        unit.buffAttack(15);
+        cout << "Алтарь дает +15 к атаке для " << unit.name() << "\n";
     }
 };
