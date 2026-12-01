@@ -1,39 +1,20 @@
 #pragma once
 #include "Strategy.h"
-
+#include <string>
 using namespace std;
+
+class Unit; class Base;
 
 class NeutralObject {
 protected:
     IInteractionStrategy* strategy;
 public:
-    NeutralObject(IInteractionStrategy* s) : strategy(s) {}
+    NeutralObject(IInteractionStrategy* s = nullptr) : strategy(s) {}
     virtual ~NeutralObject() = default;
-    virtual void interact(Unit& unit) = 0;
+    virtual void interact(Unit& unit, Base& base) = 0;
 };
 
-class TreasureChest : public NeutralObject {
-public:
-    TreasureChest() : NeutralObject(nullptr) {}
-    void interact(Unit& unit) override;
-};
-
-class Trap : public NeutralObject {
-public:
-    Trap() : NeutralObject(nullptr) {}
-    void interact(Unit& unit) override;
-};
-
-class EnergySource : public NeutralObject {
-public:
-    EnergySource() : NeutralObject(nullptr) {}
-    void interact(Unit& unit) override;
-};
-
-class Altar : public NeutralObject {
-public:
-    Altar(IInteractionStrategy* s) : NeutralObject(s) {}
-    void interact(Unit& unit) override {
-        if (strategy) strategy->apply(unit);
-    }
-};
+class TreasureChest : public NeutralObject { public: void interact(Unit& unit, Base& base) override; };
+class Trap : public NeutralObject { public: void interact(Unit& unit, Base& base) override; };
+class EnergySource : public NeutralObject { public: void interact(Unit& unit, Base& base) override; };
+class Altar : public NeutralObject { public: void interact(Unit& unit, Base& base) override; };

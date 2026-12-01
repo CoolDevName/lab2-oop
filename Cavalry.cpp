@@ -1,7 +1,14 @@
 #include "Cavalry.h"
-#include <algorithm>
+#include "Terrain.h"
+#include <iostream>
 
-void Cataphract::move(int dx, int dy, int maxW, int maxH) {
+using namespace std;
+
+void Cataphract::move(int dx, int dy, int maxW, int maxH, Terrain* terrain) {
+    if (terrain && !terrain->isPassable()) {
+        cout << "Отказано! Ландшафт " << terrain->getName() << " непроходим.\n";
+        return;
+    }
     int nx = x() + 2 * dx;
     int ny = y() + 2 * dy;
     if (nx < 0) nx = 0;
@@ -11,11 +18,15 @@ void Cataphract::move(int dx, int dy, int maxW, int maxH) {
     setPosition(nx, ny);
 }
 
-std::unique_ptr<Unit> Cataphract::clone() const {
-    return std::make_unique<Cataphract>(*this);
+unique_ptr<Unit> Cataphract::clone() const {
+    return make_unique<Cataphract>(*this);
 }
 
-void HorseArcher::move(int dx, int dy, int maxW, int maxH) {
+void HorseArcher::move(int dx, int dy, int maxW, int maxH, Terrain* terrain) {
+    if (terrain && !terrain->isPassable()) {
+        cout << "Отказано! Ландшафт " << terrain->getName() << " непроходим.\n";
+        return;
+    }
     int nx = x() + 2 * dx;
     int ny = y() + 2 * dy;
     if (nx < 0) nx = 0;
@@ -25,6 +36,6 @@ void HorseArcher::move(int dx, int dy, int maxW, int maxH) {
     setPosition(nx, ny);
 }
 
-std::unique_ptr<Unit> HorseArcher::clone() const {
-    return std::make_unique<HorseArcher>(*this);
+unique_ptr<Unit> HorseArcher::clone() const {
+    return make_unique<HorseArcher>(*this);
 }

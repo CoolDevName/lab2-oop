@@ -1,7 +1,6 @@
 #pragma once
 #include "Terrain.h"
 #include <iostream>
-
 using namespace std;
 
 class TerrainProxy : public Terrain {
@@ -11,8 +10,10 @@ public:
     TerrainProxy(Terrain* terrain) : realTerrain(terrain) {}
 
     bool isPassable() const override {
-        cout << "  [Proxy] Проверка проходимости для " << realTerrain->getName() << "\n";
-        return realTerrain->isPassable();
+        cout << "Проверка проходимости для " << realTerrain->getName();
+        bool pass = realTerrain->isPassable();
+        cout << (pass ? "Разрешено" : "Запрещено") << "\n";
+        return pass;
     }
     double getSpeedMultiplier() const override { return realTerrain->getSpeedMultiplier(); }
     int getDefenseBonus() const override { return realTerrain->getDefenseBonus(); }

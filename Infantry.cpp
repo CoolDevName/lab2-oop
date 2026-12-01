@@ -1,7 +1,12 @@
 #include "Infantry.h"
-#include <algorithm>
+#include "Terrain.h"
+#include <iostream>
 
-void Swordsman::move(int dx, int dy, int maxW, int maxH) {
+void Swordsman::move(int dx, int dy, int maxW, int maxH, Terrain* terrain) {
+    if (terrain && !terrain->isPassable()) {
+        cout << "Отказано! Ландшафт " << terrain->getName() << " непроходим.\n";
+        return;
+    }
     int nx = x() + dx;
     int ny = y() + dy;
     if (nx < 0) nx = 0;
@@ -11,11 +16,12 @@ void Swordsman::move(int dx, int dy, int maxW, int maxH) {
     setPosition(nx, ny);
 }
 
-std::unique_ptr<Unit> Swordsman::clone() const {
-    return std::make_unique<Swordsman>(*this);
+unique_ptr<Unit> Swordsman::clone() const {
+    return make_unique<Swordsman>(*this);
 }
 
-void Spearman::move(int dx, int dy, int maxW, int maxH) {
+void Spearman::move(int dx, int dy, int maxW, int maxH, Terrain* terrain) {
+    if (terrain && !terrain->isPassable()) return;
     int nx = x() + dx;
     int ny = y() + dy;
     if (nx < 0) nx = 0;
@@ -25,6 +31,6 @@ void Spearman::move(int dx, int dy, int maxW, int maxH) {
     setPosition(nx, ny);
 }
 
-std::unique_ptr<Unit> Spearman::clone() const {
-    return std::make_unique<Spearman>(*this);
+unique_ptr<Unit> Spearman::clone() const {
+    return make_unique<Spearman>(*this);
 }

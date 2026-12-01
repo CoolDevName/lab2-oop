@@ -1,34 +1,50 @@
 #pragma once
 #include "Terrain.h"
+#include "TerrainProxy.h"
 #include "NeutralObject.h"
+#include "Base.h"
+#include "Unit.h"
 #include <vector>
 #include <map>
 #include <iostream>
-#include "Base.h"
+#include <memory>
 
 using namespace std;
 
 class TerrainMap {
 private:
     int width, height;
-    vector<vector<Terrain*>> grid;
-    map<pair<int, int>, NeutralObject*> neutralObjects;
+    vector<vector<unique_ptr<Terrain>>> grid;
+    map<pair<int, int>, unique_ptr<NeutralObject>> neutralObjects;
 
 public:
     TerrainMap(int w, int h) : width(w), height(h) {
-        grid.resize(height, vector<Terrain*>(width, new Plain()));
+        grid.resize(height);
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                grid[y].push_back(make_unique<Plain>());
+            }
+        }
     }
 
-    void setTerrain(int x, int y, Terrain* terrain) { grid[y][x] = terrain; }
-    Terrain* getTerrain(int x, int y) { return grid[y][x]; }
+    int getWidth() const { return width; }
+    int getHeight() const { return height; }
 
-    void addNeutralObject(int x, int y, NeutralObject* obj) {
-        neutralObjects[{x, y}] = obj;
+    void setTerrain(int x, int y, unique_ptr<Terrain> terrain) {
+        grid[y][x] = move(terrain);
+    }
+
+    Terrain* getTerrain(int x, int y) {
+        return new TerrainProxy(grid[y][x].get());
+    }
+
+    void addNeutralObject(int x, int y, unique_ptr<NeutralObject> obj) {
+        neutralObjects[{x, y}] = move(obj);
     }
 
     NeutralObject* getNeutralObjectAt(int x, int y) {
         auto it = neutralObjects.find({ x, y });
-        return (it != neutralObjects.end()) ? it->second : nullptr;
+        return (it != neutralObjects.end()) ? it->second.get() : nullptr;
     }
 
     void draw(Base& base) {
@@ -40,37 +56,40 @@ public:
         for (int y = 0; y < height; ++y) {
             cout << "X";
             for (int x = 0; x < width; ++x) {
-                char symbol = ' ';
+                char sym = ' ';
 
-                Unit* u = base.getUnitAt(x, y);
-                if (u) {
+                if (x == base.x() && y == base.y()) {
+                    sym = 'B';
+                }
+                else if (Unit* u = base.getUnitAt(x, y)) {
                     if (!u->isAlive()) {
-                        symbol = 'X';
+                        sym = 'X';
                     }
                     else {
                         string t = u->type();
-                        if (t == "Infantry/Swordsman") symbol = 'S';
-                        else if (t == "Infantry/Spearman") symbol = 'P';
-                        else if (t == "Archer/Light") symbol = 'L';
-                        else if (t == "Archer/Heavy") symbol = 'H';
-                        else if (t == "Cavalry/Cataphract") symbol = 'C';
-                        else if (t == "Cavalry/HorseArcher") symbol = 'A';
+                        if (t == "Infantry/Swordsman") sym = 'S';
+                        else if (t == "Infantry/Spearman") sym = 'P';
+                        else if (t == "Archer/Light") sym = 'L';
+                        else if (t == "Archer/Heavy") sym = 'H';
+                        else if (t == "Cavalry/Cataphract") sym = 'C';
+                        else if (t == "Cavalry/HorseArcher") sym = 'A';
                     }
                 }
                 else if (auto* obj = getNeutralObjectAt(x, y)) {
-                    if (dynamic_cast<TreasureChest*>(obj)) symbol = 'T';
-                    else if (dynamic_cast<Trap*>(obj)) symbol = '%';
-                    else if (dynamic_cast<EnergySource*>(obj)) symbol = 'E';
-                    else if (dynamic_cast<Altar*>(obj)) symbol = 'A';
+                    if (dynamic_cast<TreasureChest*>(obj)) sym = 'T';
+                    else if (dynamic_cast<Trap*>(obj)) sym = 'R';
+                    else if (dynamic_cast<EnergySource*>(obj)) sym = 'E';
+                    else if (dynamic_cast<Altar*>(obj)) sym = 'A';
                 }
                 else {
                     Terrain* t = getTerrain(x, y);
-                    if (dynamic_cast<Forest*>(t)) symbol = '*';
-                    else if (dynamic_cast<Swamp*>(t)) symbol = '~';
-                    else if (dynamic_cast<Mountain*>(t)) symbol = '^';
-                    else if (dynamic_cast<Plain*>(t)) symbol = '.';
+                    string tName = t->getName();
+                    if (tName == "Лес") sym = '*';
+                    else if (tName == "Болото") sym = '~';
+                    else if (tName == "Горы") sym = '^';
+                    else if (tName == "Равнина") sym = '.';
                 }
-                cout << " " << symbol;
+                cout << " " << sym;
             }
             cout << " X\n";
         }
@@ -78,6 +97,6 @@ public:
         cout << "X";
         for (int x = 0; x < width; ++x) cout << " X";
         cout << " X\n\n";
-        cout << "Легенда: .-Равнины, ~-Болото, *-Лес, ^-Горы, S-Мечник, P-Копейщик, L-Лучник, H-Тяж.Лучник, C-Тяж.Кавалерия, A-Конный лучник, X-Мертвый юнит, T-Сундук, %-Ловушка.\n\n";
+        cout << "Легенда: .-Равнины, ~-Болото, *-Лес, ^-Горы, S-Мечник, P-Копейщик, L-Лучник, H-Тяж.Лучник, C-Катафракт, A-Конный лучник, X-Мертвый юнит, T-Сундук, R-Ловушка.\n\n";
     }
 };
